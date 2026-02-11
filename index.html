@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Scrape - 智能采集配置</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* 顶部导航栏 */
+        .top-nav {
+            background: #fff;
+            height: 60px;
+            border-bottom: 1px solid #e4e7ed;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 30px;
+            flex: 1;
+        }
+
+        .nav-tab {
+            color: #909399;
+            text-decoration: none;
+            font-size: 14px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            color: #409eff;
+        }
+
+        .nav-tab.active {
+            color: #303133;
+            border-bottom-color: #409eff;
+            font-weight: 500;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            width: 60px;
+            height: calc(100vh - 60px);
+            background: #4a5568;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            z-index: 50;
+        }
+
+        .sidebar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 0;
+            color: #a0aec0;
+            text-decoration: none;
+            font-size: 11px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .sidebar-item.active {
+            background: rgba(66, 153, 225, 0.2);
+            color: #4299e1;
+        }
+
+        .sidebar-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        /* 主容器 */
+        .main-container {
+            margin-left: 60px;
+            padding: 0;
+            background: #fff;
+        }
+
+        /* 头部信息区 */
+        .header-section {
+            padding: 30px 40px;
+            border-bottom: 1px solid #e4e7ed;
+            background: #fff;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            flex: 1;
+        }
+
+        .template-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .header-info {
+            flex: 1;
+        }
+
+        .template-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 10px;
+        }
+
+        .template-badges {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: #f0f2f5;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #606266;
+        }
+
+        .template-description {
+            color: #606266;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .action-btn-small {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 16px;
+            color: #606266;
+        }
+
+        .action-btn-small:hover {
+            border-color: #409eff;
+            color: #409eff;
+        }
+
+        .btn-primary {
+            padding: 10px 24px;
+            background: #409eff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary:hover {
+            background: #66b1ff;
+        }
+
+        .btn-secondary {
+            padding: 10px 24px;
+            background: white;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            color: #409eff;
+            border-color: #c6e2ff;
+            background: #ecf5ff;
+        }
+
+        /* 信息栏 */
+        .info-bar {
+            display: flex;
+            gap: 40px;
+            padding-top: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #909399;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #303133;
+            font-weight: 500;
+        }
+
+        /* Tab导航 */
+        .content-tabs {
+            display: flex;
+            gap: 30px;
+            padding: 0 40px;
+            background: #fff;
+            border-bottom: 1px solid #e4e7ed;
+        }
+
+        .content-tab {
+            padding: 15px 0;
+            color: #606266;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .content-tab:hover {
+            color: #409eff;
+        }
+
+        .content-tab.active {
+            color: #409eff;
+            border-bottom-color: #409eff;
+            font-weight: 500;
+        }
+
+        .tab-badge {
+            display: inline-block;
+            background: #f0f2f5;
+            color: #909399;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+        }
+
+        /* 内容区域 */
+        .content-area {
+            padding: 30px 40px;
+            max-width: 900px;
+        }
+
+        /* AI对话入口 */
+        .ai-chat-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .ai-chat-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ai-icon {
+            font-size: 32px;
+        }
+
+        .ai-chat-text {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .ai-chat-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .ai-chat-desc {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .ai-chat-btn {
+            padding: 10px 20px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ai-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 表单区块 */
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e4e7ed;
+        }
+
+        .section-icon {
+            font-size: 20px;
+        }
+
+        .section-hint {
+            color: #909399;
+            font-size: 13px;
+            font-weight: 400;
+            margin-left: auto;
+        }
+
+        /* 表单项 */
+        .form-item {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #606266;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .form-label .required {
+            color: #f56c6c;
+            margin-right: 4px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #409eff;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: #909399;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* 单选按钮组 */
+        .radio-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #606266;
+        }
+
+        .radio-item input[type="radio"] {
+            cursor: pointer;
+        }
+
+        /* URL输入区域 */
+        .url-input-box {
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            padding: 20px;
+            background: #fafbfc;
+        }
+
+        .url-methods {
+            margin-bottom: 20px;
+        }
+
+        .url-methods:last-child {
+            margin-bottom: 0;
+        }
+
+        .url-method-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #606266;
+            margin-bottom: 12px;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #dcdfe6;
+            border-radius: 6px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .file-upload-area:hover {
+            border-color: #409eff;
+            background: #f0f9ff;
+        }
+
+        .url-count-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            padding: 8px 16px;
+            background: #ecf5ff;
+            border: 1px solid #b3d8ff;
+            border-radius: 4px;
+            color: #409eff;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 字段列表 */
+        .fields-list {
+            border: 1px solid #e4e7ed;
+            border-radius: 6px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .field-item {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e4e7ed;
+            transition: background 0.3s;
+        }
+
+        .field-item:last-child {
+            border-bottom: none;
+        }
+
+        .field-item:hover {
+            background: #fafbfc;
+        }
+
+        .field-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .field-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #303133;
+        }
+
+        .field-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .field-desc {
+            font-size: 13px;
+            color: #909399;
+            line-height: 1.6;
+        }
+
+        /* 按钮 */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-text {
+            background: none;
+            color: #409eff;
+            padding: 5px 12px;
+        }
+
+        .btn-text:hover {
+            color: #66b1ff;
+            background: #ecf5ff;
+        }
+
+        .btn-danger {
+            background: none;
+            color: #f56c6c;
+            padding: 5px 12px;
+        }
+
+        .btn-danger:hover {
+            color: #f78989;
+            background: #fef0f0;
+        }
+
+        .btn-add {
+            width: 100%;
+            margin-top: 15px;
+            border: 2px dashed #dcdfe6;
+            background: white;
+            color: #606266;
+            padding: 15px;
+            font-weight: 500;
+        }
+
+        .btn-add:hover {
+            border-color: #409eff;
+            color: #409eff;
+            background: #ecf5ff;
+        }
+
+        /* 高级设置 */
+        .advanced-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #409eff;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 12px 0;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+
+        .advanced-toggle:hover {
+            color: #66b1ff;
+        }
+
+        .advanced-content {
+            margin-top: 20px;
+            padding: 25px;
+            background: #fafbfc;
+            border-radius: 6px;
+            border: 1px solid #e4e7ed;
+        }
+
+        .advanced-item {
+            margin-bottom: 25px;
+        }
+
+        .advanced-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .advanced-item-title {
+            font-weight: 600;
+            color: #606266;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-top: 3px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 14px;
+            color: #606266;
+        }
+
+        .checkbox-hint {
+            display: block;
+            font-size: 12px;
+            color: #909399;
+            margin-top: 5px;
+        }
+
+        .sub-options {
+            margin-left: 30px;
+            margin-top: 15px;
+        }
+
+        .divider-line {
+            height: 1px;
+            background: #e4e7ed;
+            margin: 20px 0;
+        }
+
+        /* 任务信息区(底部) */
+        .task-info-section {
+            background: #fafbfc;
+            border-top: 1px solid #e4e7ed;
+            padding: 25px 40px;
+        }
+
+        .task-info-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 20px;
+        }
+
+        .task-info-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .task-info-item {
+            flex: 1;
+        }
+
+        /* AI对话界面 */
+        .ai-chat-interface {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            z-index: 1000;
+            display: none;
+        }
+
+        .ai-chat-interface.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-chat-header {
+            height: 60px;
+            border-bottom: 1px solid #e4e7ed;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            background: white;
+        }
+
+        .ai-chat-title-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ai-chat-title-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #303133;
+        }
+
+        .back-to-form-btn {
+            padding: 8px 16px;
+            background: white;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-to-form-btn:hover {
+            color: #409eff;
+            border-color: #409eff;
+        }
+
+        .ai-chat-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .ai-chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .ai-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .ai-message,
+        .user-message {
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .ai-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .user-avatar {
+            background: #e4e7ed;
+            color: #606266;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-text {
+            background: #f5f7fa;
+            padding: 15px 18px;
+            border-radius: 8px;
+            line-height: 1.6;
+            font-size: 14px;
+            color: #303133;
+        }
+
+        .user-message .message-text {
+            background: #409eff;
+            color: white;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #909399;
+            margin-top: 8px;
+            padding-left: 18px;
+        }
+
+        .ai-chat-input-area {
+            border-top: 1px solid #e4e7ed;
+            padding: 20px 30px;
+            background: white;
+        }
+
+        .ai-chat-input-box {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .ai-chat-textarea {
+            flex: 1;
+            min-height: 60px;
+            max-height: 200px;
+            padding: 12px 15px;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            line-height: 1.6;
+        }
+
+        .ai-chat-textarea:focus {
+            outline: none;
+            border-color: #409eff;
+        }
+
+        .ai-chat-send-btn {
+            padding: 12px 30px;
+            background: #409eff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            height: 60px;
+        }
+
+        .ai-chat-send-btn:hover:not(:disabled) {
+            background: #66b1ff;
+        }
+
+        .ai-chat-send-btn:disabled {
+            background: #a0cfff;
+            cursor: not-allowed;
+        }
+
+        .ai-examples {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ai-example-chip {
+            padding: 8px 15px;
+            background: #f0f9ff;
+            border: 1px solid #b3d8ff;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #409eff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ai-example-chip:hover {
+            background: #409eff;
+            color: white;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px 18px;
+            background: #f5f7fa;
+            border-radius: 8px;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #909399;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .config-preview-card {
+            background: white;
+            border: 1px solid #e4e7ed;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .config-preview-title {
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .config-preview-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f2f5;
+            font-size: 13px;
+            color: #606266;
+        }
+
+        .config-preview-item:last-child {
+            border-bottom: none;
+        }
+
+        .config-preview-label {
+            color: #909399;
+            margin-right: 10px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 600px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e4e7ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #303133;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #909399;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #606266;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid #e4e7ed;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* 测试运行界面 */
+        .test-progress {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e4e7ed;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #409eff, #66b1ff);
+            transition: width 0.3s;
+        }
+
+        .test-results {
+            margin-top: 20px;
+        }
+
+        .test-result-item {
+            padding: 15px;
+            border: 1px solid #e4e7ed;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: white;
+        }
+
+        .test-result-item.success {
+            border-left: 3px solid #67c23a;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .result-url {
+            font-size: 13px;
+            color: #606266;
+            word-break: break-all;
+        }
+
+        .result-detail {
+            font-size: 13px;
+            color: #909399;
+            margin-top: 5px;
+        }
+
+        .data-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .data-preview-table th,
+        .data-preview-table td {
+            padding: 12px;
+            border: 1px solid #e4e7ed;
+            text-align: left;
+        }
+
+        .data-preview-table th {
+            background: #f5f7fa;
+            font-weight: 600;
+            color: #606266;
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="top-nav">
+        <div class="nav-tabs">
+            <a href="#" class="nav-tab">Home</a>
+            <a href="#" class="nav-tab">Template Gallery</a>
+            <a href="#" class="nav-tab">36kr.com</a>
+            <a href="#" class="nav-tab active">AI Scrape (Cloud)</a>
+        </div>
+    </nav>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-item">
+            <div class="sidebar-icon">👤</div>
+            <div>Upg...</div>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon">+</div>
+            <div>New</div>
+        </div>
+        <div class="sidebar-item active">
+            <div class="sidebar-icon">📋</div>
+            <div>Task List</div>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon">🎨</div>
+            <div>Templates</div>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon">🛠</div>
+            <div>Tools</div>
+        </div>
+        <div class="sidebar-item">
+            <div class="sidebar-icon">💎</div>
+            <div>Pricing</div>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="main-container" id="mainContainer">
+        <!-- 头部信息区 -->
+        <div class="header-section">
+            <div class="header-top">
+                <div class="header-left">
+                    <div class="template-icon">🤖</div>
+                    <div class="header-info">
+                        <h1 class="template-title">AI Scrape (Cloud)</h1>
+                        <div class="template-badges">
+                            <span class="badge">💡 AI-Powered</span>
+                            <span class="badge">🌐 Batch Scraping</span>
+                        </div>
+                        <p class="template-description">
+                            AI驱动的智能数据提取,支持批量URL采集。无需配置复杂规则,自然语言描述即可完成数据采集。
+                        </p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn-small" title="点赞">
+                        👍 <span class="count">102</span>
+                    </button>
+                    <button class="action-btn-small" title="收藏">
+                        ❤️
+                    </button>
+                    <button class="action-btn-small" title="帮助">
+                        ❓
+                    </button>
+                    <button class="btn-secondary" id="testRunBtn">🧪 测试运行</button>
+                    <button class="btn-primary" id="startBtn">
+                        <span>▶</span>
+                        <span>Start</span>
+                    </button>
+                    <button class="btn-secondary">💾 Save</button>
+                </div>
+            </div>
+
+            <div class="info-bar">
+                <div class="info-item">
+                    <div class="info-label">Access Level</div>
+                    <div class="info-value">Standard & above</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Run Mode</div>
+                    <div class="info-value">☁️ Cloud</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Cost of Usage</div>
+                    <div class="info-value" style="color: #f56c6c;">$0.1/1000 lines</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Last updated</div>
+                    <div class="info-value">2026/02/11</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab导航 -->
+        <div class="content-tabs">
+            <div class="content-tab active">Input</div>
+            <div class="content-tab">Information</div>
+            <div class="content-tab">Saved Tasks <span class="tab-badge">0</span></div>
+            <div class="content-tab">Related Templates <span class="tab-badge">8</span></div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- AI对话入口 -->
+            <div class="ai-chat-banner">
+                <div class="ai-chat-left">
+                    <div class="ai-icon">💬</div>
+                    <div class="ai-chat-text">
+                        <div class="ai-chat-title">不想填表单?</div>
+                        <div class="ai-chat-desc">使用AI对话配置,自然语言描述需求即可自动生成配置</div>
+                    </div>
+                </div>
+                <button class="ai-chat-btn" onclick="openAiChat()">开始AI对话配置 →</button>
+            </div>
+
+            <!-- 步骤1: URL配置 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <span class="section-icon">📋</span>
+                    <span>步骤1: 目标URL配置</span>
+                    <span class="section-hint">* 必填</span>
+                </div>
+
+                <div class="form-item">
+                    <div class="radio-group">
+                        <label class="radio-item">
+                            <input type="radio" name="urlMode" value="single">
+                            <span>单个URL采集</span>
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="urlMode" value="batch" checked>
+                            <span>批量URL采集</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="url-input-box">
+                    <div class="url-methods">
+                        <div class="url-method-title">方式1: 直接粘贴</div>
+                        <textarea class="form-textarea" id="urlInput" placeholder="https://amazon.com/iphone-15/dp/xxx&#10;https://amazon.com/samsung-s24/dp/yyy&#10;https://amazon.com/pixel-8/dp/zzz&#10;...&#10;&#10;每行一个URL,或用逗号/空格分隔"></textarea>
+                    </div>
+
+                    <div class="url-methods">
+                        <div class="url-method-title">方式2: 上传文件</div>
+                        <div class="file-upload-area" onclick="document.getElementById('fileInput').click()">
+                            <div style="font-size: 40px; margin-bottom: 10px;">📁</div>
+                            <div style="color: #606266; font-size: 14px; margin-bottom: 5px;">
+                                <strong>选择文件</strong> 或拖拽文件到此处
+                            </div>
+                            <div style="color: #909399; font-size: 12px;">
+                                支持 CSV, Excel, TXT 格式
+                            </div>
+                        </div>
+                        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.txt" style="display: none;">
+                    </div>
+
+                    <div class="url-count-display" id="urlCount" style="display: none;">
+                        <span>✅</span>
+                        <span>已输入 <strong id="urlCountNumber">0</strong> 个 URL</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤2: 字段配置 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <span class="section-icon">🎯</span>
+                    <span>步骤2: 采集字段配置</span>
+                    <span class="section-hint">* 必填</span>
+                </div>
+
+                <div style="color: #606266; font-size: 14px; margin-bottom: 20px;">
+                    定义你想从页面中提取的数据字段,AI会自动识别字段类型
+                </div>
+
+                <div class="fields-list" id="fieldsList">
+                    <div class="field-item">
+                        <div class="field-header">
+                            <div class="field-name">1. 商品标题</div>
+                            <div class="field-actions">
+                                <button class="btn btn-text" onclick="editField(0)">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteField(0)">删除</button>
+                            </div>
+                        </div>
+                        <div class="field-desc">字段描述: 商品的完整标题</div>
+                    </div>
+
+                    <div class="field-item">
+                        <div class="field-header">
+                            <div class="field-name">2. 价格</div>
+                            <div class="field-actions">
+                                <button class="btn btn-text" onclick="editField(1)">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteField(1)">删除</button>
+                            </div>
+                        </div>
+                        <div class="field-desc">字段描述: (未填写)</div>
+                    </div>
+
+                    <div class="field-item">
+                        <div class="field-header">
+                            <div class="field-name">3. 评分</div>
+                            <div class="field-actions">
+                                <button class="btn btn-text" onclick="editField(2)">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteField(2)">删除</button>
+                            </div>
+                        </div>
+                        <div class="field-desc">字段描述: 商品的用户评分</div>
+                    </div>
+
+                    <div class="field-item">
+                        <div class="field-header">
+                            <div class="field-name">4. 库存状态</div>
+                            <div class="field-actions">
+                                <button class="btn btn-text" onclick="editField(3)">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteField(3)">删除</button>
+                            </div>
+                        </div>
+                        <div class="field-desc">字段描述: (未填写)</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-add" onclick="openAddFieldModal()">
+                    <span style="font-size: 18px; margin-right: 8px;">+</span>
+                    <span>添加新字段</span>
+                </button>
+            </div>
+
+            <!-- 步骤3: 高级配置 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <span class="section-icon">⚙️</span>
+                    <span>步骤3: 高级配置</span>
+                    <span class="section-hint">选填</span>
+                </div>
+
+                <div class="advanced-toggle" onclick="toggleAdvanced()">
+                    <span id="advancedIcon">▶</span>
+                    <span>展开高级设置</span>
+                </div>
+
+                <div class="advanced-content hidden" id="advancedContent">
+                    <div class="advanced-item">
+                        <div class="advanced-item-title">代理IP设置</div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="useProxy" onchange="toggleProxyOptions()">
+                            <label for="useProxy" class="checkbox-label">
+                                使用代理IP
+                                <span class="checkbox-hint">避免被目标网站封禁,提高成功率</span>
+                            </label>
+                        </div>
+                        <div class="sub-options hidden" id="proxyOptions">
+                            <div class="radio-group">
+                                <label class="radio-item">
+                                    <input type="radio" name="proxyType" value="datacenter" checked>
+                                    <span>数据中心IP</span>
+                                </label>
+                                <label class="radio-item">
+                                    <input type="radio" name="proxyType" value="residential">
+                                    <span>住宅IP</span>
+                                </label>
+                            </div>
+                            <div class="form-hint" style="margin-top: 10px;">💡 住宅IP更稳定但费用更高</div>
+                        </div>
+                    </div>
+
+                    <div class="divider-line"></div>
+
+                    <div class="advanced-item">
+                        <div class="advanced-item-title">Cookie设置</div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="useCookie" onchange="toggleCookieInput()">
+                            <label for="useCookie" class="checkbox-label">
+                                使用自定义Cookie
+                                <span class="checkbox-hint">适用于需要登录或特定身份访问的页面</span>
+                            </label>
+                        </div>
+                        <div class="hidden" id="cookieInput">
+                            <textarea class="form-textarea" placeholder="例如: sessionid=abc123; token=xyz789" style="margin-top: 10px; min-height: 80px;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 任务信息区(底部) -->
+        <div class="task-info-section">
+            <div class="task-info-title">任务信息</div>
+            <div class="task-info-row">
+                <div class="task-info-item">
+                    <label class="form-label">
+                        <span class="required">*</span>
+                        Task Name
+                    </label>
+                    <input type="text" class="form-input" id="taskName" placeholder="例如: Amazon商品价格采集">
+                </div>
+                <div class="task-info-item">
+                    <label class="form-label">Task Group</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select class="form-select" id="taskGroup" style="flex: 1;">
+                            <option value="">My Group</option>
+                            <option value="ecommerce">电商监控</option>
+                            <option value="news">新闻采集</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="alert('新建分组功能')">New Task Group</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI对话配置界面 -->
+    <div class="ai-chat-interface" id="aiChatInterface">
+        <div class="ai-chat-header">
+            <div class="ai-chat-title-area">
+                <div style="font-size: 24px;">🤖</div>
+                <div class="ai-chat-title-text">AI对话配置</div>
+            </div>
+            <button class="back-to-form-btn" onclick="closeAiChat()">← 返回表单配置</button>
+        </div>
+
+        <div class="ai-chat-body">
+            <div class="ai-chat-main">
+                <div class="ai-chat-messages" id="chatMessages">
+                    <!-- 初始欢迎消息 -->
+                    <div class="ai-message fade-in">
+                        <div class="message-avatar ai-avatar">🤖</div>
+                        <div class="message-content">
+                            <div class="message-text">
+                                你好!我是AI配置助手。我可以通过对话帮你快速完成采集任务配置。<br><br>
+                                请告诉我你想采集什么数据?你可以:
+                                <ul style="margin: 10px 0; padding-left: 20px;">
+                                    <li>直接描述你的需求</li>
+                                    <li>提供URL让我帮你分析</li>
+                                    <li>点击下方的示例快速开始</li>
+                                </ul>
+                            </div>
+                            <div class="message-time">刚刚</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ai-chat-input-area">
+                    <div class="ai-examples" id="examplesArea">
+                        <div class="ai-example-chip" onclick="useExample('我想采集Amazon上iPhone的价格和评分')">
+                            📱 采集Amazon商品信息
+                        </div>
+                        <div class="ai-example-chip" onclick="useExample('从这些文章链接中提取标题、作者和发布时间')">
+                            📝 采集文章信息
+                        </div>
+                        <div class="ai-example-chip" onclick="useExample('采集这100个商品页面的标题、价格、库存和评论数')">
+                            🛍️ 批量采集商品数据
+                        </div>
+                    </div>
+                    <div class="ai-chat-input-box">
+                        <textarea class="ai-chat-textarea" id="chatInput" placeholder="输入你的需求..." rows="1"></textarea>
+                        <button class="ai-chat-send-btn" id="sendBtn" onclick="sendMessage()">
+                            发送 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加字段模态框 -->
+    <div class="modal" id="addFieldModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">➕ 添加采集字段</div>
+                <button class="modal-close" onclick="closeModal('addFieldModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label">
+                        <span class="required">*</span>
+                        字段名称
+                    </label>
+                    <input type="text" class="form-input" id="newFieldName" placeholder="例如: 商品图片URL">
+                </div>
+
+                <div class="form-item">
+                    <label class="form-label">字段描述 (选填,推荐填写)</label>
+                    <textarea class="form-textarea" id="newFieldDesc" placeholder="用简单语言描述字段,帮助AI更准确定位" style="min-height: 80px;"></textarea>
+                    <div class="form-hint">💡 例如: "提取商品的主图片链接地址"。描述越详细,AI提取越准确。</div>
+                </div>
+
+                <div style="background: #f0f9ff; padding: 15px; border-radius: 6px; border-left: 3px solid #409eff; margin-top: 20px;">
+                    <div style="font-weight: 600; color: #409eff; margin-bottom: 5px;">🤖 AI自动识别</div>
+                    <div style="font-size: 13px; color: #606266;">
+                        数据类型将由AI根据字段名称和描述自动判断,无需手动选择
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addFieldModal')">取消</button>
+                <button class="btn btn-primary" onclick="addField()">保存字段</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 测试运行模态框 -->
+    <div class="modal" id="testModal">
+        <div class="modal-content" style="width: 800px;">
+            <div class="modal-header">
+                <div class="modal-title">🧪 测试运行配置</div>
+                <button class="modal-close" onclick="closeModal('testModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="testConfigView">
+                    <div style="color: #606266; margin-bottom: 20px; line-height: 1.6;">
+                        测试运行将从你的URL列表中选择少量样本进行采集,以验证配置是否正确
+                    </div>
+
+                    <div class="form-item">
+                        <label class="form-label">测试URL数量</label>
+                        <input type="number" class="form-input" value="5" min="3" max="10" style="width: 200px;">
+                        <div class="form-hint">建议3-10个</div>
+                    </div>
+
+                    <div class="form-item">
+                        <label class="form-label">选择方式</label>
+                        <div class="radio-group" style="flex-direction: column; gap: 10px;">
+                            <label class="radio-item">
+                                <input type="radio" name="testUrlSelect" value="random" checked>
+                                <span>随机选择 (推荐)</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="testUrlSelect" value="first">
+                                <span>选择前N个</span>
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="testUrlSelect" value="manual">
+                                <span>手动选择</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="testRunningView" class="hidden">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div style="font-size: 18px; font-weight: 600; color: #303133; margin-bottom: 10px;">
+                            正在测试运行...
+                        </div>
+                    </div>
+
+                    <div class="test-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="testProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <div style="text-align: center; color: #606266; font-size: 14px;">
+                            进度: <span id="testProgressText">0/5</span> 完成
+                        </div>
+                    </div>
+
+                    <div class="test-results" id="testResults"></div>
+                </div>
+
+                <div id="testCompleteView" class="hidden">
+                    <div style="text-align: center; margin-bottom: 25px;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">✅</div>
+                        <div style="font-size: 20px; font-weight: 600; color: #67c23a;">测试运行完成!</div>
+                    </div>
+
+                    <div style="background: #ecf5ff; border: 1px solid #b3d8ff; border-radius: 6px; padding: 20px; margin-bottom: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 15px; color: #303133;">测试结果汇总:</div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; font-size: 14px;">
+                            <div>• 成功: <strong style="color: #67c23a;">5/5 (100%)</strong></div>
+                            <div>• 警告: <strong style="color: #e6a23c;">0/5 (0%)</strong></div>
+                            <div>• 失败: <strong style="color: #f56c6c;">0/5 (0%)</strong></div>
+                            <div>• 平均耗时: <strong style="color: #409eff;">2.0秒/URL</strong></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 10px; color: #303133;">📊 数据质量评估: 优秀</div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 10px; color: #303133;">数据预览:</div>
+                        <table class="data-preview-table">
+                            <thead>
+                                <tr>
+                                    <th>商品标题</th>
+                                    <th>价格</th>
+                                    <th>评分</th>
+                                    <th>库存状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>iPhone 15 Pro</td>
+                                    <td>999</td>
+                                    <td>4.5</td>
+                                    <td>In Stock</td>
+                                </tr>
+                                <tr>
+                                    <td>Samsung S24</td>
+                                    <td>899</td>
+                                    <td>4.7</td>
+                                    <td>In Stock</td>
+                                </tr>
+                                <tr>
+                                    <td>Google Pixel 8</td>
+                                    <td>799</td>
+                                    <td>4.2</td>
+                                    <td>In Stock</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="background: #ecf5ff; padding: 15px; border-radius: 6px; border-left: 3px solid #409eff;">
+                        <div style="font-weight: 600; margin-bottom: 10px; color: #303133;">预估大规模采集:</div>
+                        <div style="font-size: 14px; color: #606266; line-height: 1.8;">
+                            • 预计成功率: ~98%<br>
+                            • 预计总耗时: ~10分钟 (126个URL)<br>
+                            • 预计消耗: ~126积分
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('testModal')" id="testCancelBtn">取消</button>
+                <button class="btn btn-secondary hidden" onclick="viewTestLog()" id="testLogBtn">查看详细日志</button>
+                <button class="btn btn-secondary hidden" onclick="backToTestConfig()" id="testBackBtn">返回调整配置</button>
+                <button class="btn btn-primary" onclick="startTest()" id="testStartBtn">开始测试 →</button>
+                <button class="btn btn-primary hidden" onclick="startFullRun()" id="testRunBtn">开始正式采集 →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 基础功能 ==========
+        
+        // URL计数更新
+        document.getElementById('urlInput').addEventListener('input', function() {
+            updateUrlCount();
+        });
+
+        function updateUrlCount() {
+            const input = document.getElementById('urlInput').value;
+            const urls = input.split(/[\n,\s]+/).filter(url => url.trim().length > 0);
+            const count = urls.length;
+            
+            const countElement = document.getElementById('urlCount');
+            const countNumber = document.getElementById('urlCountNumber');
+            
+            if (count > 0) {
+                countElement.style.display = 'inline-flex';
+                countNumber.textContent = count;
+            } else {
+                countElement.style.display = 'none';
+            }
+        }
+
+        function toggleAdvanced() {
+            const content = document.getElementById('advancedContent');
+            const icon = document.getElementById('advancedIcon');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                content.classList.add('fade-in');
+                icon.textContent = '▼';
+            } else {
+                content.classList.add('hidden');
+                icon.textContent = '▶';
+            }
+        }
+
+        function toggleProxyOptions() {
+            const checkbox = document.getElementById('useProxy');
+            const options = document.getElementById('proxyOptions');
+            
+            if (checkbox.checked) {
+                options.classList.remove('hidden');
+            } else {
+                options.classList.add('hidden');
+            }
+        }
+
+        function toggleCookieInput() {
+            const checkbox = document.getElementById('useCookie');
+            const input = document.getElementById('cookieInput');
+            
+            if (checkbox.checked) {
+                input.classList.remove('hidden');
+            } else {
+                input.classList.add('hidden');
+            }
+        }
+
+        // ========== 字段管理 ==========
+        
+        function openAddFieldModal() {
+            document.getElementById('addFieldModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function addField() {
+            const name = document.getElementById('newFieldName').value;
+            const desc = document.getElementById('newFieldDesc').value;
+            
+            if (!name) {
+                alert('请输入字段名称');
+                return;
+            }
+            
+            alert('添加字段: ' + name + '\n描述: ' + (desc || '(未填写)') + '\n\nAI将自动识别数据类型');
+            closeModal('addFieldModal');
+            
+            // 清空表单
+            document.getElementById('newFieldName').value = '';
+            document.getElementById('newFieldDesc').value = '';
+        }
+
+        function editField(index) {
+            alert('编辑字段 #' + (index + 1));
+        }
+
+        function deleteField(index) {
+            if (confirm('确定要删除该字段吗?')) {
+                alert('删除字段 #' + (index + 1));
+            }
+        }
+
+        // ========== 测试运行 ==========
+        
+        document.getElementById('testRunBtn').addEventListener('click', function() {
+            document.getElementById('testModal').classList.add('active');
+            resetTestModal();
+        });
+
+        function resetTestModal() {
+            document.getElementById('testConfigView').classList.remove('hidden');
+            document.getElementById('testRunningView').classList.add('hidden');
+            document.getElementById('testCompleteView').classList.add('hidden');
+            document.getElementById('testStartBtn').classList.remove('hidden');
+            document.getElementById('testCancelBtn').classList.remove('hidden');
+            document.getElementById('testLogBtn').classList.add('hidden');
+            document.getElementById('testBackBtn').classList.add('hidden');
+            document.getElementById('testRunBtn').classList.add('hidden');
+        }
+
+        function startTest() {
+            document.getElementById('testConfigView').classList.add('hidden');
+            document.getElementById('testRunningView').classList.remove('hidden');
+            document.getElementById('testStartBtn').classList.add('hidden');
+            
+            let progress = 0;
+            const total = 5;
+            const progressBar = document.getElementById('testProgressBar');
+            const progressText = document.getElementById('testProgressText');
+            const resultsContainer = document.getElementById('testResults');
+            
+            resultsContainer.innerHTML = '';
+            
+            const interval = setInterval(() => {
+                progress++;
+                const percentage = (progress / total) * 100;
+                progressBar.style.width = percentage + '%';
+                progressText.textContent = progress + '/' + total;
+                
+                const resultHtml = `
+                    <div class="test-result-item success fade-in">
+                        <div class="result-header">
+                            <span style="color: #67c23a;">✅</span>
+                            <span>URL #${progress}: https://amazon.com/item${progress}</span>
+                        </div>
+                        <div class="result-detail">所有字段采集成功</div>
+                        <div class="result-detail">耗时: ${(Math.random() * 2 + 1).toFixed(1)}秒</div>
+                    </div>
+                `;
+                resultsContainer.insertAdjacentHTML('beforeend', resultHtml);
+                
+                if (progress >= total) {
+                    clearInterval(interval);
+                    setTimeout(showTestComplete, 1000);
+                }
+            }, 1500);
+        }
+
+        function showTestComplete() {
+            document.getElementById('testRunningView').classList.add('hidden');
+            document.getElementById('testCompleteView').classList.remove('hidden');
+            document.getElementById('testCancelBtn').classList.add('hidden');
+            document.getElementById('testLogBtn').classList.remove('hidden');
+            document.getElementById('testBackBtn').classList.remove('hidden');
+            document.getElementById('testRunBtn').classList.remove('hidden');
+        }
+
+        function backToTestConfig() {
+            closeModal('testModal');
+        }
+
+        function viewTestLog() {
+            alert('查看详细日志功能');
+        }
+
+        function startFullRun() {
+            closeModal('testModal');
+            alert('开始正式采集!');
+        }
+
+        // ========== Start按钮 ==========
+        
+        document.getElementById('startBtn').addEventListener('click', function() {
+            if (!document.getElementById('taskName').value) {
+                alert('请输入任务名称');
+                return;
+            }
+            
+            const urlCount = document.getElementById('urlCountNumber').textContent;
+            if (urlCount === '0') {
+                alert('请输入至少一个URL');
+                return;
+            }
+            
+            alert('开始运行任务!');
+        });
+
+        // ========== AI对话配置 ==========
+        
+        let conversationHistory = [];
+        let isAiTyping = false;
+        let conversationStep = 0;
+        
+        function openAiChat() {
+            document.getElementById('aiChatInterface').classList.add('active');
+            document.getElementById('chatInput').focus();
+        }
+
+        function closeAiChat() {
+            if (confirm('确定退出AI对话配置吗?当前对话将不会保存。')) {
+                document.getElementById('aiChatInterface').classList.remove('active');
+                // 重置对话
+                conversationHistory = [];
+                conversationStep = 0;
+                const messagesContainer = document.getElementById('chatMessages');
+                messagesContainer.innerHTML = `
+                    <div class="ai-message fade-in">
+                        <div class="message-avatar ai-avatar">🤖</div>
+                        <div class="message-content">
+                            <div class="message-text">
+                                你好!我是AI配置助手。我可以通过对话帮你快速完成采集任务配置。<br><br>
+                                请告诉我你想采集什么数据?你可以:
+                                <ul style="margin: 10px 0; padding-left: 20px;">
+                                    <li>直接描述你的需求</li>
+                                    <li>提供URL让我帮你分析</li>
+                                    <li>点击下方的示例快速开始</li>
+                                </ul>
+                            </div>
+                            <div class="message-time">刚刚</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('examplesArea').style.display = 'flex';
+            }
+        }
+
+        function useExample(text) {
+            document.getElementById('chatInput').value = text;
+            document.getElementById('examplesArea').style.display = 'none';
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message || isAiTyping) return;
+            
+            // 添加用户消息
+            addUserMessage(message);
+            conversationHistory.push({role: 'user', content: message});
+            
+            // 清空输入框
+            input.value = '';
+            
+            // 隐藏示例
+            if (conversationStep === 0) {
+                document.getElementById('examplesArea').style.display = 'none';
+            }
+            
+            // 模拟AI回复
+            setTimeout(() => {
+                aiRespond(message);
+            }, 500);
+        }
+
+        function addUserMessage(text) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageHtml = `
+                <div class="user-message fade-in">
+                    <div class="message-avatar user-avatar">👤</div>
+                    <div class="message-content">
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">刚刚</div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.insertAdjacentHTML('beforeend', messageHtml);
+            scrollToBottom();
+        }
+
+        function addAiMessage(text, hasCard = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            let messageHtml = `
+                <div class="ai-message fade-in">
+                    <div class="message-avatar ai-avatar">🤖</div>
+                    <div class="message-content">
+                        <div class="message-text">${text}</div>
+                        ${hasCard ? getConfigPreviewCard() : ''}
+                        <div class="message-time">刚刚</div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.insertAdjacentHTML('beforeend', messageHtml);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingHtml = `
+                <div class="ai-message" id="typingIndicator">
+                    <div class="message-avatar ai-avatar">🤖</div>
+                    <div class="message-content">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.insertAdjacentHTML('beforeend', typingHtml);
+            scrollToBottom();
+            isAiTyping = true;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+            isAiTyping = false;
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chatMessages');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function aiRespond(userMessage) {
+            showTypingIndicator();
+            
+            conversationStep++;
+            
+            // 模拟AI思考时间
+            setTimeout(() => {
+                hideTypingIndicator();
+                
+                // 对话流程
+                if (conversationStep === 1) {
+                    // 第一轮:理解需求
+                    addAiMessage('好的,我理解了!你想采集商品信息。<br><br>请问这些商品的URL链接你已经准备好了吗?你可以:<br>1. 告诉我你有多少个URL<br>2. 直接粘贴几个URL示例');
+                } else if (conversationStep === 2) {
+                    // 第二轮:获取URL数量
+                    addAiMessage('太好了!接下来请告诉我你想从这些页面中提取哪些数据字段?<br><br>例如: 商品标题、价格、评分、库存状态、图片链接等');
+                } else if (conversationStep === 3) {
+                    // 第三轮:获取字段信息
+                    addAiMessage('明白了!最后一个问题,你想给这个任务起个名字吗?方便以后查找。<br><br>建议用描述性的名称,比如 "Amazon手机价格监控"');
+                } else if (conversationStep === 4) {
+                    // 第四轮:确认配置
+                    addAiMessage('完美!让我总结一下你的采集配置:', true);
+                } else {
+                    // 后续对话
+                    addAiMessage('好的,我已经记录了。还有其他需要补充或修改的吗?');
+                }
+            }, 1500);
+        }
+
+        function getConfigPreviewCard() {
+            return `
+                <div class="config-preview-card">
+                    <div class="config-preview-title">📋 采集配置预览</div>
+                    <div class="config-preview-item">
+                        <span class="config-preview-label">任务名称:</span>
+                        <span>Amazon商品价格采集</span>
+                    </div>
+                    <div class="config-preview-item">
+                        <span class="config-preview-label">目标URL:</span>
+                        <span>126个商品链接(批量模式)</span>
+                    </div>
+                    <div class="config-preview-item">
+                        <span class="config-preview-label">采集字段:</span>
+                        <span>商品标题、价格、评分、库存状态</span>
+                    </div>
+                    <div class="config-preview-item">
+                        <span class="config-preview-label">高级配置:</span>
+                        <span>使用默认配置</span>
+                    </div>
+                    <div class="config-preview-item">
+                        <span class="config-preview-label">任务分组:</span>
+                        <span>My Group</span>
+                    </div>
+                    <div class="confirm-actions">
+                        <button class="btn btn-secondary" onclick="editConfig()">修改配置</button>
+                        <button class="btn btn-primary" onclick="confirmAndRun()">确认并创建 →</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function editConfig() {
+            addAiMessage('好的,请告诉我需要修改哪个部分?<br>1. URL数量<br>2. 采集字段<br>3. 任务名称<br>4. 高级配置');
+        }
+
+        function confirmAndRun() {
+            addAiMessage('太好了!配置已确认,正在为你创建任务...<br><br>✅ 任务创建成功!<br>📝 任务名称: Amazon商品价格采集<br>🔗 包含126个URL<br>🎯 4个采集字段<br><br>即将跳转到任务详情页面。');
+            
+            setTimeout(() => {
+                // 关闭AI对话界面
+                document.getElementById('aiChatInterface').classList.remove('active');
+                
+                // 显示成功提示
+                alert('🎉 任务创建成功!\n\n配置已自动填充到表单中,你可以:\n1. 点击"测试运行"验证配置\n2. 直接点击"Start"开始采集\n3. 继续调整配置');
+                
+                // 重置对话
+                conversationHistory = [];
+                conversationStep = 0;
+                const messagesContainer = document.getElementById('chatMessages');
+                messagesContainer.innerHTML = `
+                    <div class="ai-message fade-in">
+                        <div class="message-avatar ai-avatar">🤖</div>
+                        <div class="message-content">
+                            <div class="message-text">
+                                你好!我是AI配置助手。我可以通过对话帮你快速完成采集任务配置。<br><br>
+                                请告诉我你想采集什么数据?你可以:
+                                <ul style="margin: 10px 0; padding-left: 20px;">
+                                    <li>直接描述你的需求</li>
+                                    <li>提供URL让我帮你分析</li>
+                                    <li>点击下方的示例快速开始</li>
+                                </ul>
+                            </div>
+                            <div class="message-time">刚刚</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('examplesArea').style.display = 'flex';
+            }, 3000);
+        }
+
+        // Enter键发送消息
+        document.getElementById('chatInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // 初始化
+        updateUrlCount();
+    </script>
+</body>
+</html>
